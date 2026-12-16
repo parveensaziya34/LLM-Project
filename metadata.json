@@ -1,0 +1,6 @@
+{
+  "name": "TokenAudit by Meterline",
+  "description": "Free LLM API cost optimizer and model routing calculator. Audit spend across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Llama.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

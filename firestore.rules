@@ -1,0 +1,116 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidReport(data, reportId) {
+      return data.keys().hasAll(['reportId', 'schemaVersion', 'lines', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['reportId', 'schemaVersion', 'lines', 'summary', 'createdAt'])
+        && data.reportId is string
+        && data.reportId == reportId
+        && data.schemaVersion is int
+        && data.schemaVersion == 1
+        && data.lines is list
+        && data.lines.size() >= 1
+        && data.lines.size() <= 15
+        && data.lines[0] is map
+        && data.summary is map
+        && data.summary.keys().hasAll([
+          'totalCurrentMonthly',
+          'totalOptimizedMonthly',
+          'totalWithMeterlineMonthly',
+          'monthlySavings',
+          'annualSavings',
+          'lineCount'
+        ])
+        && data.summary.totalCurrentMonthly is number
+        && data.summary.totalCurrentMonthly >= 0
+        && data.summary.totalOptimizedMonthly is number
+        && data.summary.totalOptimizedMonthly >= 0
+        && data.summary.totalWithMeterlineMonthly is number
+        && data.summary.totalWithMeterlineMonthly >= 0
+        && data.summary.monthlySavings is number
+        && data.summary.monthlySavings >= 0
+        && data.summary.annualSavings is number
+        && data.summary.annualSavings >= 0
+        && data.summary.lineCount is int
+        && data.summary.lineCount == data.lines.size()
+        && data.createdAt == request.time;
+    }
+
+    function isValidLead(data, leadId) {
+      return data.keys().hasAll([
+          'leadId',
+          'reportId',
+          'email',
+          'monthlySpendBand',
+          'estimatedAnnualSavings',
+          'wantsPriceAlerts',
+          'wantsMeterlineCall',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'leadId',
+          'reportId',
+          'email',
+          'companyName',
+          'role',
+          'monthlySpendBand',
+          'estimatedAnnualSavings',
+          'wantsPriceAlerts',
+          'wantsMeterlineCall',
+          'createdAt'
+        ])
+        && data.leadId is string
+        && data.leadId == leadId
+        && isValidId(data.reportId)
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 254
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 120))
+        && (!('role' in data) || (data.role is string && data.role.size() <= 80))
+        && data.monthlySpendBand is string
+        && data.monthlySpendBand in ['under_500', '500_2500', '2500_10000', '10000_50000', 'over_50000', 'unspecified']
+        && data.estimatedAnnualSavings is number
+        && data.estimatedAnnualSavings >= 0
+        && data.wantsPriceAlerts is bool
+        && data.wantsMeterlineCall is bool
+        && data.createdAt == request.time;
+    }
+
+    // Connectivity check endpoint for client boot verification
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Publicly shareable, immutable, PII-free optimization reports
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId);
+      allow list: if false;
+      allow create: if isValidId(reportId) && isValidReport(incoming(), reportId);
+      allow update, delete: if false;
+    }
+
+    // Write-only isolated lead capture records
+    match /leads/{leadId} {
+      allow read: if false;
+      allow create: if isValidId(leadId)
+        && isValidLead(incoming(), leadId)
+        && exists(/databases/$(database)/documents/reports/$(incoming().reportId));
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "Report": {
+      "title": "Public Optimization Report",
+      "description": "Immutable, PII-free shareable LLM cost optimization report.",
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "description": "Unique public report identifier",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Deterministic engine schema version"
+        },
+        "lines": {
+          "type": "array",
+          "description": "Sanitized workload lines and per-line optimization breakdown (max 15 lines)"
+        },
+        "summary": {
+          "type": "object",
+          "description": "Aggregated spend, savings, and lever breakdown"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["reportId", "schemaVersion", "lines", "summary", "createdAt"]
+    },
+    "Lead": {
+      "title": "Lead Capture & Alert Subscription",
+      "description": "Isolated PII record for report email delivery, price alerts, and Meterline sales qualification.",
+      "type": "object",
+      "properties": {
+        "leadId": {
+          "type": "string",
+          "description": "Unique lead identifier",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "reportId": {
+          "type": "string",
+          "description": "Associated public report identifier",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Work or personal email for report delivery",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Optional company or team name",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Optional role (e.g., Founder, Staff Engineer)",
+          "maxLength": 80
+        },
+        "monthlySpendBand": {
+          "type": "string",
+          "enum": ["under_500", "500_2500", "2500_10000", "10000_50000", "over_50000", "unspecified"],
+          "description": "Self-reported monthly LLM spend band"
+        },
+        "estimatedAnnualSavings": {
+          "type": "number",
+          "description": "Calculated annual savings in USD"
+        },
+        "wantsPriceAlerts": {
+          "type": "boolean",
+          "description": "Whether the user opted into price-drop alerts"
+        },
+        "wantsMeterlineCall": {
+          "type": "boolean",
+          "description": "Whether the user requested a Meterline capacity/routing call"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": [
+        "leadId",
+        "reportId",
+        "email",
+        "monthlySpendBand",
+        "estimatedAnnualSavings",
+        "wantsPriceAlerts",
+        "wantsMeterlineCall",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/Report"
+      },
+      "description": "Public shareable cost reports stripped of all PII."
+    },
+    "/leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/Lead"
+      },
+      "description": "Write-only isolated lead captures linked to a reportId."
+    }
+  }
+}
