@@ -1,0 +1,40 @@
+# Automated Test Suite (`TESTS.md`)
+
+TokenAudit runs **12 automated unit tests** using **Vitest** across two test suites (`7` cost-engine & CSV parser tests + `5` intake validation, abuse protection, and OG PNG rendering tests).
+
+## How to Run
+```bash
+npm test
+```
+To run type-checking, Firestore rules security linting, tests, and production build together (same sequence as `.github/workflows/ci.yml`):
+```bash
+npm run lint && npm test && npx eslint firestore.rules && npm run build
+```
+
+---
+
+## Test Inventory (12 Automated Tests)
+
+### 1. `tests/costEngine.test.ts` (7 Tests)
+Covers provider catalog coverage, deterministic pricing math, strict non-double-counting across levers, task-tier safety guards, and CSV usage import.
+
+| # | Describe Block | Test Case | What It Covers & Verifies |
+| --- | --- | --- | --- |
+| 1 | `Model catalog coverage` | `covers at least 6 providers each with flagship, mid, and smallest models` | Verifies `PROVIDERS` has `>= 6` providers and each provider has at least one `flagship`, `mid`, and `smallest` model in `MODEL_CATALOG`. |
+| 2 | `Deterministic cost engine & non-double-counting` | `maintains strict additive lever identity across downgrade, cache, batch, and routing` | **Non-double-counting proof:** runs a mixed chat workload (`40k` req/mo, 60% prefix, 20% batch) and asserts `currentMonthlyCost - (downgradeSavings + cachingSavings + batchSavings + routingSavings) === afterRoutingCost` (within `$0.05` rounding), plus `afterMeterlineCost === 0.8 * afterRoutingCost` and `3` ranked top options. |
+| 3 | `Deterministic cost engine & non-double-counting` | `respects provider minimum cache prefix thresholds` | Sends a short `400`-token prompt with `50%` prefix (`200` tokens < OpenAI `1,024` token minimum) and proves `cachingSavings === 0` with an explicit threshold explanation note. |
+| 4 | `Deterministic cost engine & non-double-counting` | `never recommends ineligible 3B edge models for code_generation or agentic tasks` | Audits an Anthropic Opus coding workload with `cheapest_that_works` quality and ensures `Ministral 3B` and `Llama 3.2 3B Turbo` (marked `ineligible` for code) are never recommended. |
+| 5 | `Deterministic cost engine & non-double-counting` | `honestly detects an already-efficient workload under $50/mo savings` | Audits a lean `Llama 3.2 3B Turbo` classification stack and asserts `tierStatus === 'already_efficient'` and `monthlySavingsWithMeterline < 50`. |
+| 6 | `Deterministic cost engine & non-double-counting` | `flags high_savings when monthly recoverable spend exceeds $1,000/mo` | Audits a heavy `200k/mo` Opus classification workload and asserts `tierStatus === 'high_savings'` with savings `>= $1,000/mo`. |
+| 7 | `Deterministic CSV usage parser` | `parses OpenAI usage CSV exports into workload lines` | Parses a 2-day OpenAI usage CSV export, validates model mapping (`openai-gpt-4o`), token averages (`1,500` in / `300` out), and 30-day monthly scaling (`30,000` req/mo). |
+
+### 2. `tests/intakeAndRateLimit.test.ts` (5 Tests)
+Covers server-side LLM structured output validation, abuse protection limits, and dynamic Open Graph card rendering.
+
+| # | Describe Block | Test Case | What It Covers & Verifies |
+| --- | --- | --- | --- |
+| 8 | `Intake schema validator` | `validates and clamps AI-parsed workload lines safely` | **LLM output validation:** validates structured JSON lines from the LLM parser, resolves canonical `provider` from `modelId`, and clamps out-of-range percentages (`cachedPrefixPct: 140 -> 100`, `batchEligiblePct: -5 -> 0`). |
+| 9 | `Intake schema validator` | `rejects empty or non-array payloads` | **LLM output validation:** asserts `validateParsedWorkloadLines([])` and `validateParsedWorkloadLines(null)` throw validation errors so invalid AI payloads trigger safe manual fallback. |
+| 10 | `Abuse protection: rate limiter and $5/day LLM spend cap` | `enforces sliding window limits per IP` | Verifies `SlidingWindowRateLimiter` allows requests up to the IP threshold, blocks subsequent requests with `retryAfterSeconds > 0`, and isolates limits per IP address. |
+| 11 | `Abuse protection: rate limiter and $5/day LLM spend cap` | `blocks calls once the $5/day spend cap is reached` | Verifies `DailySpendCapTracker` tracks cumulative spend and hard-blocks further LLM calls once the configured daily USD budget ceiling is exceeded. |
+| 12 | `Dynamic OG PNG renderer` | `renders a valid PNG buffer for default and report cards` | Executes `renderOgPng(null)` via `@resvg/resvg-js` and asserts a valid PNG magic header (`89504e47`) and non-trivial image byte size (`> 5,000` bytes). |
