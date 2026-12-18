@@ -1,6 +1,6 @@
 # Automated Test Suite (`TESTS.md`)
 
-TokenAudit runs **12 automated unit tests** using **Vitest** across two test suites (`7` cost-engine & CSV parser tests + `5` intake validation, abuse protection, and OG PNG rendering tests).
+TokenAudit runs **13 automated unit tests** using **Vitest** across two test suites (`7` cost-engine & CSV parser tests + `6` intake validation, abuse protection, OG PNG rendering, and embed script tests).
 
 ## How to Run
 ```bash
@@ -13,7 +13,7 @@ npm run lint && npm test && npx eslint firestore.rules && npm run build
 
 ---
 
-## Test Inventory (12 Automated Tests)
+## Test Inventory (13 Automated Tests)
 
 ### 1. `tests/costEngine.test.ts` (7 Tests)
 Covers provider catalog coverage, deterministic pricing math, strict non-double-counting across levers, task-tier safety guards, and CSV usage import.
@@ -28,8 +28,8 @@ Covers provider catalog coverage, deterministic pricing math, strict non-double-
 | 6 | `Deterministic cost engine & non-double-counting` | `flags high_savings when monthly recoverable spend exceeds $1,000/mo` | Audits a heavy `200k/mo` Opus classification workload and asserts `tierStatus === 'high_savings'` with savings `>= $1,000/mo`. |
 | 7 | `Deterministic CSV usage parser` | `parses OpenAI usage CSV exports into workload lines` | Parses a 2-day OpenAI usage CSV export, validates model mapping (`openai-gpt-4o`), token averages (`1,500` in / `300` out), and 30-day monthly scaling (`30,000` req/mo). |
 
-### 2. `tests/intakeAndRateLimit.test.ts` (5 Tests)
-Covers server-side LLM structured output validation, abuse protection limits, and dynamic Open Graph card rendering.
+### 2. `tests/intakeAndRateLimit.test.ts` (6 Tests)
+Covers server-side LLM structured output validation, abuse protection limits, dynamic Open Graph card rendering, and embeddable blog widget script generation.
 
 | # | Describe Block | Test Case | What It Covers & Verifies |
 | --- | --- | --- | --- |
@@ -38,3 +38,4 @@ Covers server-side LLM structured output validation, abuse protection limits, an
 | 10 | `Abuse protection: rate limiter and $5/day LLM spend cap` | `enforces sliding window limits per IP` | Verifies `SlidingWindowRateLimiter` allows requests up to the IP threshold, blocks subsequent requests with `retryAfterSeconds > 0`, and isolates limits per IP address. |
 | 11 | `Abuse protection: rate limiter and $5/day LLM spend cap` | `blocks calls once the $5/day spend cap is reached` | Verifies `DailySpendCapTracker` tracks cumulative spend and hard-blocks further LLM calls once the configured daily USD budget ceiling is exceeded. |
 | 12 | `Dynamic OG PNG renderer` | `renders a valid PNG buffer for default and report cards` | Executes `renderOgPng(null)` via `@resvg/resvg-js` and asserts a valid PNG magic header (`89504e47`) and non-trivial image byte size (`> 5,000` bytes). |
+| 13 | `Embeddable blogger widget script` | `generates a valid iframe loader scoped to the normalized app origin` | Verifies `buildEmbedScript()` normalizes the host origin and emits a responsive iframe loader supporting `postMessage` auto-resizing (`tokenaudit:resize`). |

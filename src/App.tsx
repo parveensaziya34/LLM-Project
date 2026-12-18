@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { EmbedWidget } from './components/EmbedWidget.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { MethodologySection } from './components/MethodologySection.tsx';
 import { PlainEnglishIntake } from './components/PlainEnglishIntake.tsx';
@@ -198,6 +199,12 @@ function TokenAuditApp() {
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-slate-900 focus:text-white focus:text-xs focus:font-semibold"
+      >
+        Skip to main content
+      </a>
       {/* Strict 3-zone Top Bar Contract */}
       <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
@@ -366,7 +373,7 @@ function TokenAuditApp() {
         </section>
       )}
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
         {publicLoading ? (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3">
             <div className="text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -447,9 +454,19 @@ function TokenAuditApp() {
 }
 
 export default function App() {
+  const params = new URLSearchParams(window.location.search);
+  const isEmbed = params.get('embed') === '1';
+  const embedTheme = params.get('theme');
+
+  useEffect(() => {
+    if (isEmbed && (embedTheme === 'dark' || embedTheme === 'light')) {
+      document.documentElement.classList.toggle('dark', embedTheme === 'dark');
+    }
+  }, [isEmbed, embedTheme]);
+
   return (
     <ErrorBoundary>
-      <TokenAuditApp />
+      {isEmbed ? <EmbedWidget /> : <TokenAuditApp />}
     </ErrorBoundary>
   );
 }

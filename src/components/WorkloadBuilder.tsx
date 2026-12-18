@@ -158,7 +158,7 @@ export function WorkloadBuilder({
               {/* Line Header Strip */}
               <div className="px-5 sm:px-6 py-3.5 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <span className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+                  <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <label htmlFor={`name-${line.id}`} className="sr-only">

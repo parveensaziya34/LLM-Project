@@ -278,10 +278,10 @@ export function ResultsView({
             {summary.totalMonthlyRequests.toLocaleString('en-US')} req/mo
           </div>
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <div className="text-4xl sm:text-6xl font-extrabold font-mono tabular-nums tracking-tight text-teal-400">
+            <h1 className="text-4xl sm:text-6xl font-extrabold font-mono tabular-nums tracking-tight text-teal-400">
               {fmtUsd(summary.annualSavingsWithMeterline)}
               <span className="text-xl sm:text-2xl font-semibold text-teal-300">/yr</span>
-            </div>
+            </h1>
             <div className="text-sm font-mono tabular-nums text-slate-300">
               {summary.savingsPct}% potential reduction
             </div>
@@ -322,9 +322,9 @@ export function ResultsView({
             <div className="text-xs font-medium text-teal-200">
               High-Savings Workload · {fmtUsd(summary.monthlySavingsWithMeterline)}/mo Recoverable
             </div>
-            <h3 className="text-xl font-bold text-white" style={{ textWrap: 'balance' }}>
+            <h2 className="text-xl font-bold text-white" style={{ textWrap: 'balance' }}>
               Capture {fmtUsd(summary.annualSavingsWithMeterline)}/year with Meterline&apos;s routing gateway
-            </h3>
+            </h2>
             <p className="text-sm text-teal-50/90 leading-relaxed">
               Route simple requests automatically, enforce prefix caching across providers, and layer a flat 20% committed-capacity discount ({fmtUsd(summary.meterlineSavingsTotal)}/mo extra savings) without rewriting your app.
             </p>
@@ -345,9 +345,9 @@ export function ResultsView({
       {isAlreadyLean && (
         <section className="bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               Your LLM stack is already lean
-            </h3>
+            </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300">
               We only found {fmtUsd(summary.monthlySavingsWithMeterline, true)}/mo in savings ({fmtUsd(summary.monthlySavings, true)}/mo before committed capacity). You&apos;re already running cost-efficient tiers—we won&apos;t fabricate savings.
             </p>
@@ -369,9 +369,9 @@ export function ResultsView({
       {/* Per-Line Breakdown & Top 3 Model Comparisons */}
       <section aria-labelledby="lines-breakdown-heading" className="space-y-5">
         <div>
-          <h3 id="lines-breakdown-heading" className="text-lg font-bold text-slate-900 dark:text-slate-100">
+          <h2 id="lines-breakdown-heading" className="text-lg font-bold text-slate-900 dark:text-slate-100">
             Per-Workload Breakdown &amp; Top 3 Alternatives
-          </h3>
+          </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Exact model change, optimization reasoning, and top quality-eligible alternatives for each workload line.
           </p>
@@ -387,10 +387,10 @@ export function ResultsView({
               <div className="px-6 py-5 bg-slate-50/70 dark:bg-slate-800/40 border-b border-slate-200/80 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5">
-                    <span className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+                    <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                       {String(index + 1).padStart(2, '0')}
                     </span>
-                    <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">{line.lineName}</h4>
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{line.lineName}</h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                     <span>{TASK_TYPE_LABELS[line.taskType]}</span>
@@ -510,11 +510,11 @@ export function ResultsView({
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-3">
-              <h3 id="save-report-heading" className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h2 id="save-report-heading" className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 {isAlreadyLean
                   ? 'Get notified when provider prices drop'
                   : 'Save & email this cost audit'}
-              </h3>
+              </h2>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {isAlreadyLean
                   ? 'Receive an automatic alert if OpenAI, Anthropic, Gemini, Mistral, DeepSeek, or Together cuts rates on your workload stack.'

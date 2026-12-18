@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildEmbedScript } from '../src/server/embedScript.ts';
 import { validateParsedWorkloadLines } from '../src/server/intakeValidator.ts';
 import { renderOgPng } from '../src/server/ogRenderer.ts';
 import { DailySpendCapTracker, SlidingWindowRateLimiter } from '../src/server/rateLimiter.ts';
@@ -59,5 +60,15 @@ describe('Dynamic OG PNG renderer', () => {
     const png = renderOgPng(null);
     expect(png.subarray(0, 4).toString('hex')).toBe('89504e47');
     expect(png.length).toBeGreaterThan(5000);
+  });
+});
+
+describe('Embeddable blogger widget script', () => {
+  it('generates a valid iframe loader scoped to the normalized app origin', () => {
+    const js = buildEmbedScript('https://tokenaudit.meterline.dev/');
+    expect(js).toContain('"https://tokenaudit.meterline.dev"');
+    expect(js).toContain('tokenaudit-widget');
+    expect(js).toContain('tokenaudit:resize');
+    expect(js).toContain('/?embed=1');
   });
 });

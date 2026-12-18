@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import firebaseConfig from './firebase-applet-config.json' with { type: 'json' };
 import { validateParsedWorkloadLines } from './src/server/intakeValidator.ts';
+import { buildEmbedScript } from './src/server/embedScript.ts';
 import { renderOgPng } from './src/server/ogRenderer.ts';
 import { DailySpendCapTracker, SlidingWindowRateLimiter } from './src/server/rateLimiter.ts';
 import type { PublicSavedReport } from './src/shared/types.ts';
@@ -225,6 +226,19 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  app.get('/embed.js', (req, res) => {
+    const baseUrl = resolveAppBaseUrl(req);
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(buildEmbedScript(baseUrl));
+  });
 
   // Plain-English workload intake (only LLM call in the entire application)
   app.post('/api/intake/parse', async (req, res) => {

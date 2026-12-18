@@ -17,11 +17,11 @@
 **Tomorrow:** Conduct and document customer interviews, capture 3+ production UI screenshots + demo video for `README.md`, and run mobile Lighthouse audits on the deployed URL.
 
 ## Day 3 — 2026-12-18
-**Hours worked:** [Fill in real hours]
-**Shipped today:** [What you built, fixed, or tested today — must match Day 3 Git commit(s)]
-**Learned:** [One concrete technical or product insight]
-**Stuck on:** [Any blocker or open question]
-**Tomorrow:** [Plan for Day 4]
+**Hours worked:** 2
+**Shipped today:** Built the bonus embeddable blogger calculator widget (`GET /embed.js`, `src/server/embedScript.ts`, `src/components/EmbedWidget.tsx` at `/?embed=1`, and 1-click `<script>` copy snippet in `MethodologySection.tsx`), improved Accessibility & Lighthouse Best Practices (semantic `<h1>` -> `<h2>` -> `<h3>` hierarchy on `ResultsView.tsx`, skip-to-content link, WCAG AA light-mode contrast fixes, `public/robots.txt`, favicon link, and `X-Content-Type-Options`/`Referrer-Policy` headers), and added unit test #13 in `tests/intakeAndRateLimit.test.ts`.
+**Learned:** On single-page apps where the hero banner unmounts during results view, the results view must explicitly render an `<h1>` or Lighthouse Accessibility flags skipped heading levels (`<h3>` without `<h1>`).
+**Stuck on:** Still need to complete the 3 real 10–15 minute customer conversations for `CUSTOMER_CONVERSATIONS.md` and capture screenshots/demo video for `README.md`.
+**Tomorrow:** Conduct customer interviews, test mobile Lighthouse scores against the live URL, and capture screenshots.
 
 ## Day 4 — 2026-12-19
 **Hours worked:** [Fill in real hours]

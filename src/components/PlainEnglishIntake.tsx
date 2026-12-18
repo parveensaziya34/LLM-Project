@@ -209,7 +209,7 @@ export function PlainEnglishIntake({ onLinesExtracted, onJumpToManual }: PlainEn
                 </button>
               ))}
             </div>
-            <span className="font-mono tabular-nums text-slate-400 dark:text-slate-500">{description.length}/1500</span>
+            <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">{description.length}/1500</span>
           </div>
         </div>
 
