@@ -1,7 +1,8 @@
-import { ArrowLeft, Check, Copy, ExternalLink, Mail, PhoneCall, Share2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, ExternalLink, FileText, Mail, PhoneCall, Share2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { saveLeadCapture } from '../lib/firebase.ts';
 import { TASK_TYPE_LABELS } from '../shared/models.ts';
+import { formatReportAsMarkdown } from '../shared/priceAlerts.ts';
 import type { AuditReportResult, SpendBand } from '../shared/types.ts';
 import { LeverChart } from './LeverChart.tsx';
 import { ThemeToggle, type ThemeMode } from './ThemeToggle.tsx';
@@ -58,6 +59,7 @@ export function ResultsView({
   );
   const [isCreatingLink, setIsCreatingLink] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedMarkdown, setCopiedMarkdown] = useState(false);
 
   const [email, setEmail] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -91,6 +93,20 @@ export function ResultsView({
       });
     } finally {
       setIsCreatingLink(false);
+    }
+  }
+
+  async function handleCopyMarkdown() {
+    try {
+      const md = formatReportAsMarkdown(report, shareUrl);
+      await navigator.clipboard.writeText(md);
+      setCopiedMarkdown(true);
+      setTimeout(() => setCopiedMarkdown(false), 2500);
+    } catch {
+      setLeadStatus({
+        type: 'error',
+        text: 'Clipboard access blocked. Copy the report URL or select the table text directly.',
+      });
     }
   }
 
@@ -215,6 +231,24 @@ export function ResultsView({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <ThemeToggle theme={theme} onChange={onChangeTheme} />
+          <button
+            type="button"
+            onClick={handleCopyMarkdown}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {copiedMarkdown ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" aria-hidden="true" />
+                Copied Markdown
+              </>
+            ) : (
+              <>
+                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                Copy Markdown
+              </>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={handleCopyShareLink}

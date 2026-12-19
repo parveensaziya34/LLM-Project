@@ -24,11 +24,11 @@
 **Tomorrow:** Conduct customer interviews, test mobile Lighthouse scores against the live URL, and capture screenshots.
 
 ## Day 4 — 2026-12-19
-**Hours worked:** [Fill in real hours]
-**Shipped today:** [What you built, fixed, or tested today — must match Day 4 Git commit(s)]
-**Learned:** [One concrete technical or product insight]
-**Stuck on:** [Any blocker or open question]
-**Tomorrow:** [Plan for Day 5]
+**Hours worked:** 1.5
+**Shipped today:** Built the bonus deterministic price-change alert diff engine (`src/shared/priceAlerts.ts`) and rate-limited dry-run endpoint (`POST /api/alerts/preview`) that re-evaluates saved public reports against the latest rate card, added a 1-click **Copy Markdown** export button in `ResultsView.tsx` for PR/Slack/Notion reviews, replaced deprecated `__dirname` with `fileURLToPath` in `vite.config.ts` to clear the Vitest/Vite config warning, and added 3 unit tests in `tests/priceAlerts.test.ts` (now 16/16 passing; `TESTS.md` updated).
+**Learned:** Keeping report snapshots reconstructable from `/reports/{reportId}` lets price-change alerts re-run purely deterministically with zero PII lookup until an alert threshold is actually crossed.
+**Stuck on:** Still need the 3 real 10–15 minute customer interviews (`CUSTOMER_CONVERSATIONS.md`), final screenshots/demo video (`README.md`), and live mobile Lighthouse run.
+**Tomorrow:** Run real customer conversations, verify live mobile Lighthouse scores, and polish `RETRO.md` drafts.
 
 ## Day 5 — 2026-12-20
 **Hours worked:** [Fill in real hours]

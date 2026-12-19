@@ -9,6 +9,7 @@ import { validateParsedWorkloadLines } from './src/server/intakeValidator.ts';
 import { buildEmbedScript } from './src/server/embedScript.ts';
 import { renderOgPng } from './src/server/ogRenderer.ts';
 import { DailySpendCapTracker, SlidingWindowRateLimiter } from './src/server/rateLimiter.ts';
+import { evaluatePriceChangeAlert } from './src/shared/priceAlerts.ts';
 import type { PublicSavedReport } from './src/shared/types.ts';
 
 dotenv.config();
@@ -430,6 +431,48 @@ async function startServer() {
       console.error('Resend request failed:', err);
       return res.json({ ok: true, emailStatus: 'provider_error', reportUrl });
     }
+  });
+
+  // Price-change alert dry-run checker for saved public reports
+  app.post('/api/alerts/preview', async (req, res) => {
+    const ip = req.ip || 'unknown';
+    const ipLimit = leadIpLimiter.check(ip);
+    if (!ipLimit.allowed) {
+      res.setHeader('Retry-After', String(ipLimit.retryAfterSeconds));
+      return res.status(429).json({ error: 'Too many alert checks from this IP. Try again later.' });
+    }
+
+    const reportId = typeof req.body?.reportId === 'string' ? req.body.reportId.trim() : '';
+    const rawThreshold = req.body?.thresholdMonthlyUsd;
+    const thresholdMonthlyUsd =
+      typeof rawThreshold === 'number' && Number.isFinite(rawThreshold)
+        ? Math.max(0, Math.min(100_000, rawThreshold))
+        : 25;
+
+    if (!VALID_REPORT_ID.test(reportId)) {
+      return res.status(400).json({ error: 'Please provide a valid reportId.' });
+    }
+
+    const savedReport = await fetchPublicReportFromFirestore(reportId);
+    if (!savedReport) {
+      return res.status(404).json({ error: 'Public report not found.' });
+    }
+
+    const evaluation = evaluatePriceChangeAlert(
+      { schemaVersion: savedReport.schemaVersion, lines: savedReport.lines, summary: savedReport.summary },
+      { thresholdMonthlyUsd },
+    );
+
+    return res.json({
+      reportId,
+      shouldNotify: evaluation.shouldNotify,
+      reason: evaluation.reason,
+      previousAnnualSavings: evaluation.previousAnnualSavings,
+      newAnnualSavings: evaluation.newAnnualSavings,
+      monthlySavingsDelta: evaluation.monthlySavingsDelta,
+      annualSavingsDelta: evaluation.annualSavingsDelta,
+      changedLines: evaluation.changedLines,
+    });
   });
 
   // Dynamic Open Graph PNG card generator

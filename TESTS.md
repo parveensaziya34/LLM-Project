@@ -1,6 +1,6 @@
 # Automated Test Suite (`TESTS.md`)
 
-TokenAudit runs **13 automated unit tests** using **Vitest** across two test suites (`7` cost-engine & CSV parser tests + `6` intake validation, abuse protection, OG PNG rendering, and embed script tests).
+TokenAudit runs **16 automated unit tests** using **Vitest** across three test suites (`7` cost-engine & CSV parser tests + `6` intake validation, abuse protection, OG PNG rendering, and embed script tests + `3` price-change alert & Markdown export tests).
 
 ## How to Run
 ```bash
@@ -13,7 +13,7 @@ npm run lint && npm test && npx eslint firestore.rules && npm run build
 
 ---
 
-## Test Inventory (13 Automated Tests)
+## Test Inventory (16 Automated Tests)
 
 ### 1. `tests/costEngine.test.ts` (7 Tests)
 Covers provider catalog coverage, deterministic pricing math, strict non-double-counting across levers, task-tier safety guards, and CSV usage import.
@@ -39,3 +39,12 @@ Covers server-side LLM structured output validation, abuse protection limits, dy
 | 11 | `Abuse protection: rate limiter and $5/day LLM spend cap` | `blocks calls once the $5/day spend cap is reached` | Verifies `DailySpendCapTracker` tracks cumulative spend and hard-blocks further LLM calls once the configured daily USD budget ceiling is exceeded. |
 | 12 | `Dynamic OG PNG renderer` | `renders a valid PNG buffer for default and report cards` | Executes `renderOgPng(null)` via `@resvg/resvg-js` and asserts a valid PNG magic header (`89504e47`) and non-trivial image byte size (`> 5,000` bytes). |
 | 13 | `Embeddable blogger widget script` | `generates a valid iframe loader scoped to the normalized app origin` | Verifies `buildEmbedScript()` normalizes the host origin and emits a responsive iframe loader supporting `postMessage` auto-resizing (`tokenaudit:resize`). |
+
+### 3. `tests/priceAlerts.test.ts` (3 Tests)
+Covers deterministic price-change alert re-auditing and Markdown export generation for Slack/PR engineering reviews.
+
+| # | Describe Block | Test Case | What It Covers & Verifies |
+| --- | --- | --- | --- |
+| 14 | `Price-change alert diff engine` | `suppresses alerts when rates and model recommendations are unchanged` | Re-runs a saved report against the unchanged catalog and asserts `shouldNotify === false`, `monthlySavingsDelta === 0`, and zero changed lines. |
+| 15 | `Price-change alert diff engine` | `triggers an alert when monthly savings shift above threshold or recommendation changes` | Simulates a `$40/mo` price drop plus model switch and verifies `shouldNotify === true`, exact annual delta (`$480`), and `modelChanged === true`. |
+| 16 | `Price-change alert diff engine` | `formats an audit report as valid Markdown and escapes pipe characters in workload names` | Verifies `formatReportAsMarkdown()` outputs a complete PR-ready table, escapes `|` characters safely, includes the public share URL, and prints non-overlapping lever totals. |
