@@ -31,11 +31,11 @@
 **Tomorrow:** Run real customer conversations, verify live mobile Lighthouse scores, and polish `RETRO.md` drafts.
 
 ## Day 5 — 2026-12-20
-**Hours worked:** [Fill in real hours]
-**Shipped today:** [What you built, fixed, or tested today — must match Day 5 Git commit(s)]
-**Learned:** [One concrete technical or product insight]
-**Stuck on:** [Any blocker or open question]
-**Tomorrow:** [Plan for Day 6]
+**Hours worked:** 1.5
+**Shipped today:** Fixed real edge-case bugs in `src/shared/csvParser.ts` (`gpt-4o-mini`/`gpt-4.1-mini`/`o3-mini` were previously matching `gpt-4` as legacy GPT-4o; added Anthropic `cache_creation_input_tokens` support and comma-safe numeric parsing), fixed skipped heading hierarchy (`<h3>` -> `<h2>`) and WCAG AA contrast on `LeverChart.tsx`, added `GET /api/health` readiness endpoint in `server.ts`, and added 3 regression tests in `tests/csvParser.test.ts` (now 19/19 passing; `TESTS.md` updated).
+**Learned:** Broad substring matching (`includes('gpt-4')`) must always come *after* specific mini/nano suffixes in model normalizers, or cheaper tiers get wildly overpriced during CSV imports.
+**Stuck on:** Final submission items requiring human input remain: 3 real customer interviews (`CUSTOMER_CONVERSATIONS.md`), final `RETRO.md` reflection answers, screenshots/demo video (`README.md`), and live mobile Lighthouse audit.
+**Tomorrow:** Complete final Day 6 polish, verify live deployment & mobile Lighthouse scores (`>= 85/90/90`), record screenshots/demo video, and submit.
 
 ## Day 6 — 2026-12-21
 **Hours worked:** [Fill in real hours]

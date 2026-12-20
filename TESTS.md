@@ -1,6 +1,6 @@
 # Automated Test Suite (`TESTS.md`)
 
-TokenAudit runs **16 automated unit tests** using **Vitest** across three test suites (`7` cost-engine & CSV parser tests + `6` intake validation, abuse protection, OG PNG rendering, and embed script tests + `3` price-change alert & Markdown export tests).
+TokenAudit runs **19 automated unit tests** using **Vitest** across four test suites (`7` cost-engine & CSV parser tests + `6` intake validation, abuse protection, OG PNG rendering, and embed script tests + `3` price-change alert & Markdown export tests + `3` extended CSV parser edge-case tests).
 
 ## How to Run
 ```bash
@@ -13,7 +13,7 @@ npm run lint && npm test && npx eslint firestore.rules && npm run build
 
 ---
 
-## Test Inventory (16 Automated Tests)
+## Test Inventory (19 Automated Tests)
 
 ### 1. `tests/costEngine.test.ts` (7 Tests)
 Covers provider catalog coverage, deterministic pricing math, strict non-double-counting across levers, task-tier safety guards, and CSV usage import.
@@ -48,3 +48,12 @@ Covers deterministic price-change alert re-auditing and Markdown export generati
 | 14 | `Price-change alert diff engine` | `suppresses alerts when rates and model recommendations are unchanged` | Re-runs a saved report against the unchanged catalog and asserts `shouldNotify === false`, `monthlySavingsDelta === 0`, and zero changed lines. |
 | 15 | `Price-change alert diff engine` | `triggers an alert when monthly savings shift above threshold or recommendation changes` | Simulates a `$40/mo` price drop plus model switch and verifies `shouldNotify === true`, exact annual delta (`$480`), and `modelChanged === true`. |
 | 16 | `Price-change alert diff engine` | `formats an audit report as valid Markdown and escapes pipe characters in workload names` | Verifies `formatReportAsMarkdown()` outputs a complete PR-ready table, escapes `|` characters safely, includes the public share URL, and prints non-overlapping lever totals. |
+
+### 4. `tests/csvParser.test.ts` (3 Tests)
+Covers Anthropic cache columns, model-mapping regressions, comma-formatted numeric cells, and malformed CSV errors.
+
+| # | Describe Block | Test Case | What It Covers & Verifies |
+| --- | --- | --- | --- |
+| 17 | `Extended CSV parser edge cases` | `parses Anthropic CSV exports including cache_read and cache_creation tokens` | Sums `uncached_input_tokens`, `cache_creation_input_tokens`, and `cache_read_input_tokens` and derives the exact 70% cached prefix share. |
+| 18 | `Extended CSV parser edge cases` | `maps gpt-4o-mini to mid-tier instead of legacy GPT-4o and strips commas from numbers` | Regression test ensuring `gpt-4o-mini` maps to `openai-gpt-5-mini` instead of legacy `gpt-4o` while handling quoted comma-formatted counts. |
+| 19 | `Extended CSV parser edge cases` | `rejects header-only or malformed CSV files cleanly` | Verifies descriptive errors are thrown when rows or required columns are missing. |

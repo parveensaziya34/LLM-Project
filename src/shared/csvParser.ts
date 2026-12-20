@@ -25,12 +25,26 @@ function splitCsvLine(line: string): string[] {
   return cells;
 }
 
+function parseCsvNumber(raw: string | undefined): number {
+  if (!raw) return 0;
+  const cleaned = raw.replaceAll(',', '').trim();
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
 function mapRawModelName(raw: string): { provider: ProviderId; modelId: string } {
   const lower = raw.toLowerCase();
-  if (lower.includes('gpt-5-nano') || lower.includes('gpt5-nano')) {
+  if (lower.includes('gpt-5-nano') || lower.includes('gpt5-nano') || lower.includes('gpt-4.1-nano')) {
     return { provider: 'openai', modelId: 'openai-gpt-5-nano' };
   }
-  if (lower.includes('gpt-5-mini') || lower.includes('gpt5-mini')) {
+  if (
+    lower.includes('gpt-5-mini') ||
+    lower.includes('gpt5-mini') ||
+    lower.includes('gpt-4o-mini') ||
+    lower.includes('gpt-4.1-mini') ||
+    lower.includes('o4-mini') ||
+    lower.includes('o3-mini')
+  ) {
     return { provider: 'openai', modelId: 'openai-gpt-5-mini' };
   }
   if (lower.includes('gpt-5')) {
@@ -119,6 +133,9 @@ export function parseUsageCsv(csvText: string): { lines: WorkloadLineInput[]; wa
   const cachedIdx = headers.findIndex((h) =>
     ['cached_tokens', 'cache_read_input_tokens', 'n_cached_context_tokens_total'].includes(h),
   );
+  const cacheCreateIdx = headers.findIndex((h) =>
+    ['cache_creation_input_tokens', 'cache_write_input_tokens'].includes(h),
+  );
   const dateIdx = headers.findIndex((h) => h === 'date' || h === 'day' || h === 'timestamp');
 
   if (modelIdx === -1 || inIdx === -1 || outIdx === -1) {
@@ -138,10 +155,14 @@ export function parseUsageCsv(csvText: string): { lines: WorkloadLineInput[]; wa
     if (!rawModel) continue;
 
     const mapped = mapRawModelName(rawModel);
-    const inTok = Math.max(0, Number(cols[inIdx]) || 0);
-    const outTok = Math.max(0, Number(cols[outIdx]) || 0);
-    const cachedTok = cachedIdx !== -1 ? Math.max(0, Number(cols[cachedIdx]) || 0) : 0;
-    const reqs = reqIdx !== -1 ? Math.max(1, Number(cols[reqIdx]) || 1) : Math.max(1, Math.round((inTok + outTok) / 1200));
+    const cacheWriteTok = cacheCreateIdx !== -1 ? parseCsvNumber(cols[cacheCreateIdx]) : 0;
+    const inTok = parseCsvNumber(cols[inIdx]) + cacheWriteTok;
+    const outTok = parseCsvNumber(cols[outIdx]);
+    const cachedTok = cachedIdx !== -1 ? parseCsvNumber(cols[cachedIdx]) : 0;
+    const reqs =
+      reqIdx !== -1
+        ? Math.max(1, parseCsvNumber(cols[reqIdx]) || 1)
+        : Math.max(1, Math.round((inTok + cachedTok + outTok) / 1200));
 
     const entry = grouped.get(mapped.modelId) ?? {
       requests: 0,

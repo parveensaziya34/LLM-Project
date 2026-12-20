@@ -233,6 +233,10 @@ async function startServer() {
     next();
   });
 
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, service: 'tokenaudit' });
+  });
+
   app.get('/embed.js', (req, res) => {
     const baseUrl = resolveAppBaseUrl(req);
     res.setHeader('Content-Type', 'application/javascript; charset=utf-8');

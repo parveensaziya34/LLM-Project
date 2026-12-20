@@ -63,9 +63,9 @@ export function LeverChart({ summary }: LeverChartProps) {
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs p-6 sm:p-7 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
         <div>
-          <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
             Savings Contribution by Lever (Monthly)
-          </h3>
+          </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
             Applied sequentially 01 → 05 so levers never double-count overlapping tokens.
           </p>
@@ -146,7 +146,7 @@ export function LeverChart({ summary }: LeverChartProps) {
                 />
               </div>
               <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-3 font-mono text-sm tabular-nums">
-                <span className="text-xs text-slate-400 dark:text-slate-500">{shareOfSavings}% of total</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{shareOfSavings}% of total</span>
                 <span className="font-semibold text-slate-900 dark:text-slate-100 min-w-[72px] text-right">
                   {lever.amount > 0 ? `-${fmtUsd(lever.amount)}` : '$0'}
                 </span>
